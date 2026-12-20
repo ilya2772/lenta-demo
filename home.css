@@ -177,12 +177,13 @@ header:has(#currencyButton[aria-expanded=true]) .currency::after{
  align-items:flex-start;
  font:350 clamp(28px,2.7vw,46px)/1 Inter,Arial,sans-serif;
  letter-spacing:-.04em;
+ padding-bottom:.36em;
  transform:translate(-50%,-50%)
 }
-.wordmark svg{width:.56em;margin:.16em 0 0 .025em}
+.wordmark svg{position:absolute;width:78%;left:17%;top:.9em}
 body:has(#landing:not([hidden])) .wordmark{
  font-size:clamp(38px,3.8vw,72px);
- top:calc(50% + (1 - var(--travel)) * .08em);
+ top:calc(50% + (1 - var(--travel)) * .04em);
  transform:translate(-50%,-50%) scale(calc(1 - .52 * var(--travel)))
 }
 .mast .menu-lines{
