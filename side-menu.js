@@ -33,6 +33,7 @@
     <button class="side-section side-materials">Цвета и материалы</button>
     <a class="side-section" href="#factory">О фабрике</a>
     <a class="side-section" href="#order">Для оптовиков</a>
+    <a class="side-section" href="#custom">Под заказ</a>
    </div>
   </div>`
  document.body.append(panel)
@@ -169,8 +170,10 @@
   list.scrollTop=0
  }
  window.catalogCategories={
+  snapshot(){return {group,active,checked:[...checked]}},
+  restore(state){group=state.group;active=state.active;checked=new Set(state.checked)},
   reset(){group=active='';checked.clear()},
-  filter(type,cat,use,term,code){
+  filter(type,cat,use,term,code,range){
    // Synchronise with direct collection links, filter chips and the original selects.
    if(type!==active){
     group=groupOf.get(type)||''
@@ -179,15 +182,15 @@
    }
    if(cat)checked=new Set([cat])
    else if(checked.size===1)checked.clear()
-   const matches=DATA.filter(x=>(!use||x.uses.includes(use))&&(!onlyLiked||liked.has(x.id))&&
+   const matches=range.filter(x=>(!use||x.uses.includes(use))&&(!onlyLiked||liked.has(x.id))&&
     (!term||searchRank(index.get(x.id),term,code)))
    const types=new Set(matches.map(x=>x.type))
    const ids=new Set(matches.filter(x=>x.type===type).flatMap(x=>x.cats))
    for(const id of checked)if(type)ids.add(id)
    draw(types,[...ids].sort((a,b)=>a-b))
-   if(group&&!type)$('heading').textContent=group
-   if(!group)return DATA
-   return DATA.filter(x=>groupOf.get(x.type)===group&&
+   if(group&&!type&&range===DATA)$('heading').textContent=group
+   if(!group)return range
+   return range.filter(x=>groupOf.get(x.type)===group&&
     (checked.size<2||x.cats.some(id=>checked.has(id))))
   }
  }
@@ -207,7 +210,8 @@
  }
  function openProducts(){
   close()
-  browse()
+  location.hash='stock'
+  route()
   expand(true)
   list.firstElementChild?.focus({preventScroll:true})
  }
@@ -308,6 +312,7 @@
   }else{
    const select=$(id)
    for(const option of select.options){
+    if(option.hidden)continue
     const row=document.createElement('button')
     row.textContent=option.dataset.original||option.text
     row.setAttribute('aria-pressed',option.selected)
